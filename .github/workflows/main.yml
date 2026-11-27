@@ -31,6 +31,9 @@ jobs:
         run: |
           sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "ndk;26.3.11579264" "cmake;3.22.1"
 
+      - name: Cache de Gradle
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Extract Sonia AI
         run: unzip -q SoniaAI_GitHub_Actions.zip -d .
 
@@ -38,7 +41,12 @@ jobs:
         working-directory: SoniaAI_Proyecto
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
+          for i in 1 2 3; do
+            ./gradlew --no-daemon assembleDebug && exit 0
+            echo "Intento $i falló, espero 60 segundos y reintento"
+            sleep 60
+          done
+          exit 1
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
